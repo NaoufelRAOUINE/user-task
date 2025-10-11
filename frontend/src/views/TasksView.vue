@@ -161,6 +161,7 @@ button:hover {
 
 .task-card p {
   margin: 0.25rem 0;
+  color: #555;
 }
 
 .task-card .status {

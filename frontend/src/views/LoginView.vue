@@ -27,6 +27,16 @@ const login = async () => {
         
         <button @click="login">Login</button>
         <p v-if="error" style="color:red">{{ error }}</p>
+        <router-link to="/register">Pas de compte ? Inscrivez-vous</router-link>
 
     </div>
 </template>
+<style>
+input, button {
+    display: block;
+    margin: 0.5rem 0;
+}   
+button {
+    cursor: pointer;
+}
+</style>

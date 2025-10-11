@@ -29,6 +29,16 @@ const register = async () => {
         <input type="text" v-model="form.firstName" placeholder="Prénom" />
         <input type="text" v-model="form.lastName" placeholder="Nom" />
         <button @click="register">Register</button>
-        <p v-if="error" style="color:red">{{ error }}</p>
+        <p v-if="error">{{ error }}</p>
     </div>
 </template>
+<style>
+input, button {
+    display: block;
+    margin: 0.5rem 0;
+}
+button {
+    cursor: pointer;
+}
+
+</style>
