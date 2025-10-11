@@ -26,6 +26,7 @@ use ApiPlatform\Metadata\Patch;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_UUID', fields: ['uuid'])]
+#[ORM\HasLifecycleCallbacks] // ✅ permet d'utiliser les callbacks automatiques
 #[ApiResource(
     operations: [
         // Par défaut, ApiPlatform crée les opérations CRUD classiques
@@ -123,6 +124,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private \DateTimeImmutable $createdAt;
 
     #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(nullable: true)]
     #[Groups([self::GROUP_READ])]
     private ?User $createdBy = null;
 
@@ -131,6 +133,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(nullable: true)]
     #[Groups([self::GROUP_READ])]
     private ?User $updatedBy = null;
 
@@ -138,7 +141,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups([self::GROUP_READ, self::GROUP_WRITE])]
     private bool $isActive = true;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(length: 1024, nullable: true)]
     #[Groups([self::GROUP_READ, self::GROUP_WRITE])]
     private ?string $apiToken = null;
 
@@ -288,6 +291,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+    #[ORM\PrePersist]
+    public function setCreatedAtValue(): void
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
@@ -307,6 +316,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->createdBy = $createdBy;
 
         return $this;
+    }
+
+    // ✅ Callback exécuté automatiquement AVANT mise à jour
+    #[ORM\PreUpdate]
+    public function setUpdatedAtValue(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
     }
     public function getUpdatedAt(): ?\DateTimeImmutable
     {
@@ -354,6 +370,4 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->apiTokenExpiresAt = $apiTokenExpiresAt;
         return $this;
     }
-
-    
 }

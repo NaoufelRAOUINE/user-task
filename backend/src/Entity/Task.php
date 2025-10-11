@@ -33,13 +33,13 @@ use ApiPlatform\Metadata\Patch;
         ),
         new GetCollection(
             normalizationContext: ['groups' => ['task:read']],
-            security: "is_granted('ROLE_ADMIN')", // Seul un admin peut lister les tâches
+            security: "is_granted('ROLE_USER')", // Seul un admin peut lister les tâches
             securityMessage: "Vous n'avez pas accès à cette ressource."
         ),
         new Post(
             denormalizationContext: ['groups' => ['task:write']],
             normalizationContext: ['groups' => ['task:read']],
-            security: "is_granted('ROLE_ADMIN')", // Seul un admin peut créer une tâche
+            security: "is_granted('ROLE_USER')", // Seul un admin peut créer une tâche
             securityMessage: "Vous n'avez pas accès à cette ressource."
         ),
         new Put(
@@ -57,7 +57,7 @@ use ApiPlatform\Metadata\Patch;
         new Delete(
             security: "is_granted('POST_DELETE', object)", // Seul un admin peut supprimer une tâche
             securityMessage: "Vous n'avez pas accès à cette ressource."
-        ), 
+        ),
     ],
     normalizationContext: ['groups' => [Task::GROUP_READ]],
     denormalizationContext: ['groups' => [Task::GROUP_WRITE]]
@@ -73,12 +73,15 @@ class Task
 
     #[Assert\NotBlank(message: "Le titre ne peut pas être vide.")]
     #[ORM\Column(length: 255, nullable: false)]
+    #[Groups([self::GROUP_READ])]
     private ?string $title;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups([self::GROUP_READ])]
     private ?string $description = null;
 
     #[ORM\Column(type: 'string', enumType: TaskStatus::class)]
+    #[Groups([self::GROUP_READ])]
     private ?TaskStatus $status = null;
 
     #[ORM\Column(type: 'string', enumType: TaskPriority::class)]
