@@ -4,7 +4,7 @@ namespace App\Enum;
 
 enum TaskStatus: string
 {
-    case TODO = 'à faire';
-    case IN_PROGRESS = 'en cours';
-    case DONE = 'terminé';
+    case TODO = 'todo';
+    case IN_PROGRESS = 'in_progress';
+    case DONE = 'completed';
 }

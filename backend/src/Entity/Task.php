@@ -17,6 +17,8 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Patch;
+use App\Entity\User;
+use App\State\TaskProcessor;
 
 
 #[ORM\Entity(repositoryClass: TaskRepository::class)]
@@ -37,6 +39,7 @@ use ApiPlatform\Metadata\Patch;
             securityMessage: "Vous n'avez pas accès à cette ressource."
         ),
         new Post(
+            processor: TaskProcessor::class,
             denormalizationContext: ['groups' => ['task:write']],
             normalizationContext: ['groups' => ['task:read']],
             security: "is_granted('ROLE_USER')", // Seul un admin peut créer une tâche
@@ -73,22 +76,24 @@ class Task
 
     #[Assert\NotBlank(message: "Le titre ne peut pas être vide.")]
     #[ORM\Column(length: 255, nullable: false)]
-    #[Groups([self::GROUP_READ])]
+    #[Groups([self::GROUP_READ, self::GROUP_WRITE])]
     private ?string $title;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Groups([self::GROUP_READ])]
+    #[Groups([self::GROUP_READ, self::GROUP_WRITE])]
     private ?string $description = null;
 
     #[ORM\Column(type: 'string', enumType: TaskStatus::class)]
-    #[Groups([self::GROUP_READ])]
+    #[Groups([self::GROUP_READ, self::GROUP_WRITE])]
     private ?TaskStatus $status = null;
 
     #[ORM\Column(type: 'string', enumType: TaskPriority::class)]
+    #[Groups([self::GROUP_READ, self::GROUP_WRITE])]
     private ?TaskPriority $priority = null;
 
     #[ORM\ManyToOne(inversedBy: 'tasks')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups([self::GROUP_READ])]
     private ?User $user = null;
 
     public function getId(): ?int
